@@ -1,0 +1,5 @@
+# Lokale launchd-Konfiguration (Vorlage: noip-update.plist.example)
+noip-update.plist
+
+# Logs enthalten Hostname und öffentliche IP
+*.log
