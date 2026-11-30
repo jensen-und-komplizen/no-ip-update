@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Vorlage für einen launchd-LaunchAgent, der noip-update.sh alle 5 Minuten startet.
+
+  1. Kopieren nach ~/Library/LaunchAgents/noip-update.plist
+  2. Platzhalter in GROSSBUCHSTABEN ersetzen (Pfade müssen absolut sein, kein ~)
+  3. Laden:   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/noip-update.plist
+     Entladen: launchctl bootout gui/$(id -u)/noip-update
+
+  Das Passwort steht nicht hier, sondern im Schlüsselbund (siehe README).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>noip-update</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/PFAD/ZU/noip-update.sh</string>
+        <string>-u</string>
+        <string>BENUTZERNAME</string>
+        <string>-h</string>
+        <string>MEINHOST.ddns.net</string>
+        <string>-k</string>
+        <string>noip-update</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/DEINNAME/Library/Logs/noip-update.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/DEINNAME/Library/Logs/noip-update.log</string>
+</dict>
+</plist>
