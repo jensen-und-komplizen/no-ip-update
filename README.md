@@ -1,8 +1,8 @@
 # no-ip-update
 
 Bash-Skript, das prüft, ob ein [No-IP](https://www.noip.com)-Hostname auf die aktuelle
-öffentliche IPv4-Adresse zeigt, und ihn bei Bedarf aktualisiert. Gedacht für Cron oder
-launchd, wenn der Router das DynDNS-Update nicht zuverlässig erledigt.
+öffentliche IPv4-Adresse zeigt, und ihn bei Bedarf aktualisiert. Gedacht für Cron, launchd
+oder systemd, wenn der Router das DynDNS-Update nicht zuverlässig erledigt.
 
 ⚠️ **Das Passwort gehört weder ins Repo noch auf die Kommandozeile.** Wie du es sicher
 hinterlegst, steht unter [Passwort hinterlegen](#passwort-hinterlegen).
@@ -13,6 +13,8 @@ hinterlegst, steht unter [Passwort hinterlegen](#passwort-hinterlegen).
 |---|---|
 | [`noip-update.sh`](noip-update.sh) | das Skript selbst |
 | [`noip-update.plist.example`](noip-update.plist.example) | Vorlage für einen launchd-Job, der das Skript alle 5 Minuten startet |
+| [`noip-update.service.example`](noip-update.service.example) | Vorlage für einen systemd-Service, der das Skript einmal ausführt |
+| [`noip-update.timer.example`](noip-update.timer.example) | Vorlage für einen systemd-Timer, der den Service alle 5 Minuten startet |
 
 ## Voraussetzungen
 
@@ -89,6 +91,37 @@ lesbar, warnt das Skript.
 Sofort einmal starten geht mit `launchctl kickstart gui/$(id -u)/noip-update`, entladen mit
 `launchctl bootout gui/$(id -u)/noip-update`. Nach einer Änderung an der plist erst
 entladen, dann neu laden.
+
+## Mit systemd regelmäßig ausführen
+
+Unter Linux, z. B. in einem Ubuntu-Container, ist ein systemd-Timer bequemer als Cron:
+Die Ausgabe landet im Journal, das sich selbst rotiert, und ein Fehlschlag zeigt sich in
+`systemctl --failed`. Das Skript braucht keine Root-Rechte, deshalb läuft es am besten
+unter einem eigenen Benutzer.
+
+1. Benutzer anlegen und als dieser Repo und Passwortdatei einrichten
+   (siehe [Passwortdatei](#passwort-hinterlegen)):
+   ```shell script
+   useradd -m -s /bin/bash noip
+   su - noip
+   git clone https://github.com/jensen-und-komplizen/no-ip-update.git ~/no-ip-update
+   ```
+2. Als root die Vorlagen kopieren:
+   ```shell script
+   cp noip-update.service.example /etc/systemd/system/noip-update.service
+   cp noip-update.timer.example   /etc/systemd/system/noip-update.timer
+   ```
+3. In der `.service`-Datei die Platzhalter in GROSSBUCHSTABEN ersetzen. Pfade müssen
+   absolut sein, `~` versteht systemd nicht. `-f` gehört nicht hinein: Erzwungene Updates
+   alle 5 Minuten kann No-IP als Missbrauch werten.
+4. Laden und aktivieren:
+   `systemctl daemon-reload && systemctl enable --now noip-update.timer`
+5. Prüfen: `systemctl list-timers noip-update.timer` und
+   `journalctl -u noip-update.service -n 20 --no-pager`
+
+Ein neueres Skript holst du als `noip` mit `git pull` im Repo; der nächste Lauf
+verwendet es automatisch. Nach einer Änderung an den Unit-Dateien
+`systemctl daemon-reload` aufrufen.
 
 ## Mit Cron regelmäßig ausführen
 
