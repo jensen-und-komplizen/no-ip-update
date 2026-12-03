@@ -1,0 +1,19 @@
+# Vorlage für einen systemd-Service, der noip-update.sh einmal ausführt.
+# Gestartet wird er vom zugehörigen Timer (noip-update.timer.example).
+#
+# 1. Kopieren nach /etc/systemd/system/noip-update.service
+# 2. Platzhalter in GROSSBUCHSTABEN ersetzen (Pfade müssen absolut sein, kein ~)
+# 3. Weiter wie in noip-update.timer.example beschrieben
+#
+# Das Passwort steht nicht hier, sondern in der Passwortdatei (siehe README).
+# Die Ausgabe landet im Journal: journalctl -u noip-update.service
+
+[Unit]
+Description=Update No-IP hostname if public IP changed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=DEINNAME
+ExecStart=/PFAD/ZU/noip-update.sh -u BENUTZERNAME -h MEINHOST.ddns.net -P /home/DEINNAME/.config/noip-update/password

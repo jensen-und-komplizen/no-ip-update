@@ -1,0 +1,19 @@
+# Vorlage für einen systemd-Timer, der noip-update.service alle 5 Minuten startet.
+#
+# 1. Kopieren nach /etc/systemd/system/noip-update.timer
+# 2. Laden und aktivieren:
+#      systemctl daemon-reload
+#      systemctl enable --now noip-update.timer
+# 3. Prüfen:
+#      systemctl list-timers noip-update.timer
+#      journalctl -u noip-update.service -n 20 --no-pager
+
+[Unit]
+Description=Run noip-update every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
